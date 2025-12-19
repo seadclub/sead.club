@@ -1,0 +1,217 @@
+<div class="join-form-container">
+    <form id="joinForm">
+        <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="telegram">Telegram Username</label>
+            <input type="text" id="telegram" name="telegram" placeholder="@username">
+        </div>
+
+        <div class="form-group">
+            <label for="major">Major/Field of Study *</label>
+            <input type="text" id="major" name="major" required>
+        </div>
+
+        <div class="form-group">
+            <label for="year">Year of Study *</label>
+            <select id="year" name="year" required>
+                <option value="">Select...</option>
+                <option value="1st year">1st Year</option>
+                <option value="2nd year">2nd Year</option>
+                <option value="3rd year">3rd Year</option>
+                <option value="4th year">4th Year</option>
+                <option value="Graduate">Graduate Student</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="experience">Coding Experience *</label>
+            <select id="experience" name="experience" required>
+                <option value="">Select...</option>
+                <option value="Just starting">Just Starting Out</option>
+                <option value="Some experience">Some Experience</option>
+                <option value="Comfortable">Pretty Comfortable</option>
+                <option value="Experienced">Experienced</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="interests">What interests you about software development? *</label>
+            <textarea id="interests" name="interests" rows="4" required
+                placeholder="Web dev, mobile apps, AI/ML, game development, etc."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="why">Why do you want to join SEAD Club? *</label>
+            <textarea id="why" name="why" rows="4" required
+                placeholder="What are you hoping to get out of this community?"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="projects">Any projects or ideas you're working on? (Optional)</label>
+            <textarea id="projects" name="projects" rows="3"
+                placeholder="Tell us what you're building or want to build!"></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">Submit Application</button>
+        <div id="statusMessage"></div>
+    </form>
+</div>
+
+<style>
+.join-form-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+    .join-form-container h2 {
+        margin-bottom: 0.5rem;
+    }
+
+    .join-form-container>p {
+        color: #666;
+        margin-bottom: 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #007bff;
+    }
+
+    .form-group textarea {
+        resize: vertical;
+    }
+
+    button[type="submit"] {
+        background-color: #007bff;
+        color: white;
+        padding: 0.75rem 2rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        width: 100%;
+        transition: background-color 0.2s;
+    }
+
+    button[type="submit"]:hover {
+        background-color: #0056b3;
+    }
+
+    button[type="submit"]:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+
+    #statusMessage {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 4px;
+        display: none;
+    }
+
+    #statusMessage.success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+        display: block;
+    }
+
+    #statusMessage.error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+        display: block;
+    }
+</style>
+
+<script>
+    document.getElementById('joinForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMessage = document.getElementById('statusMessage');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+        statusMessage.style.display = 'none';
+
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+
+        const message =
+            `🎓 *New SEAD Club Application*
+
+            👤 *Name:* ${data.name}
+        📧 *Email:* ${data.email}
+        💬 *Telegram:* ${data.telegram || 'Not provided'}
+        📚 *Major:* ${data.major}
+        🎯 *Year:* ${data.year}
+        💻 *Experience:* ${data.experience}
+
+            *Interests*
+            ${data.interests}
+
+            *Why Join*
+            ${data.why}
+
+        ${data.projects ? `*Projects / Ideas*\n${data.projects}` : ''}`;
+        try {
+            const response = await fetch('/send-telegram', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({message})
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to send');
+            }
+
+            statusMessage.className = 'success';
+            statusMessage.textContent = '✓ Application submitted! We’ll reach out soon.';
+            e.target.reset();
+
+        } catch (err) {
+            statusMessage.className = 'error';
+            statusMessage.textContent =
+                '✗ Something went wrong. Please try again or contact us on Telegram.';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Application';
+        }
+    });
+</script>
