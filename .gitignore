@@ -5,3 +5,5 @@ resources/
 
 # Editor
 .vscode/
+.dev.vars
+node_modules

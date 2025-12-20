@@ -68,11 +68,11 @@
 </div>
 
 <style>
-.join-form-container {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 2rem;
-}
+    .join-form-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
 
     .join-form-container h2 {
         margin-bottom: 0.5rem;
@@ -172,43 +172,29 @@
 
         const formData = new FormData(e.target);
         const data = Object.fromEntries(formData.entries());
+        data.formType = 'join'; // Identify which form this is
 
-        const message =
-            `🎓 *New SEAD Club Application*
-
-            👤 *Name:* ${data.name}
-        📧 *Email:* ${data.email}
-        💬 *Telegram:* ${data.telegram || 'Not provided'}
-        📚 *Major:* ${data.major}
-        🎯 *Year:* ${data.year}
-        💻 *Experience:* ${data.experience}
-
-            *Interests*
-            ${data.interests}
-
-            *Why Join*
-            ${data.why}
-
-        ${data.projects ? `*Projects / Ideas*\n${data.projects}` : ''}`;
         try {
-            const response = await fetch('/send-telegram', {
+            const response = await fetch('/api/submit-form', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({message})
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
             });
 
-            if (!response.ok) {
-                throw new Error('Failed to send');
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                statusMessage.className = 'success';
+                statusMessage.textContent = '✓ Application submitted! We\'ll reach out soon for a chat.';
+                e.target.reset();
+            } else {
+                throw new Error(result.error || 'Failed to send');
             }
-
-            statusMessage.className = 'success';
-            statusMessage.textContent = '✓ Application submitted! We’ll reach out soon.';
-            e.target.reset();
-
-        } catch (err) {
+        } catch (error) {
             statusMessage.className = 'error';
-            statusMessage.textContent =
-                '✗ Something went wrong. Please try again or contact us on Telegram.';
+            statusMessage.textContent = '✗ Something went wrong. Please try again or contact us directly on Telegram.';
         } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = 'Submit Application';
