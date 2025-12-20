@@ -10,7 +10,7 @@ No matter where you are in your coding journey—first line or thousandth commit
 We're not just about writing code. We're about finding your people—study partners, future co-founders, lifelong friends. The kind of connections that stick around long after graduation.
 
 Think we might be your vibe? Check out our [About](/about) page to get the full picture of what we're building together.
-Ready to join? Hit that [join]() and let's chat.
+Ready to join? Hit that [join](/join) and let's chat.
 
 {{< cards >}}
     {{< card link="about" title="About" icon="user" >}}
