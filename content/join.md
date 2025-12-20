@@ -3,6 +3,7 @@ title: Join
 type: page
 ---
 
-Ready to become part of our community? Fill out the form below and we'll reach out soon for a casual chat.
+Ready to become part of our community?
+Fill out the form below, and we'll reach out soon for a casual chat.
 
 {{< join-form >}}
